@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from src.llm import generate_response
@@ -9,6 +12,13 @@ class Pergunta(BaseModel):
 
 
 app = FastAPI()
+
+FRONT = Path(__file__).resolve().parent.parent / "front.html"
+
+
+@app.get("/")
+def front():
+    return FileResponse(FRONT)
 
 
 @app.post("/pergunta")

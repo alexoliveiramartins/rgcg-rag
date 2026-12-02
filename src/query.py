@@ -1,4 +1,8 @@
+import os
 import sys
+
+from dotenv import load_dotenv
+load_dotenv()
 
 from qdrant_client import QdrantClient, models
 from sentence_transformers import SentenceTransformer
@@ -9,7 +13,10 @@ COLLECTION = "rgcg"
 
 bm25 = SparseTextEmbedding("Qdrant/bm25", language="portuguese")
 modelo = SentenceTransformer("intfloat/multilingual-e5-small")
-client = QdrantClient("http://localhost:6333")
+client = QdrantClient(
+    url=os.environ.get("QDRANT_URL", "http://localhost:6333"),
+    api_key=os.environ.get("QDRANT_API_KEY"),
+)
 
 def formatar(pontos) -> str:
     blocos = []

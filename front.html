@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG RGCG</title>
+<style>
+    body { max-width: 720px; margin: 0 auto; padding: 1em; font-family: sans-serif; }
+    h1, h2, #status { text-align: center; }
+    h2 { font-size: 1em; font-weight: normal; }
+    form { display: flex; gap: 0.5em; }
+    input { flex: 1; min-width: 0; }
+    input, button { font-size: 16px; padding: 0.5em; }
+</style>
+
+<h1>RAG RGCG</h1>
+<h2>(Regimento geral dos cursos de graduação da UFG)</h2>
+
+<form id="form">
+    <input id="pergunta" type="text" placeholder="Digite sua pergunta. Ex: O que faz meu IP abaixar?" required>
+    <button id="enviar" type="submit">Perguntar</button>
+</form>
+
+<p id="status"></p>
+<div id="resposta"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+<script>
+const form = document.getElementById("form");
+const input = document.getElementById("pergunta");
+const botao = document.getElementById("enviar");
+const status = document.getElementById("status");
+const resposta = document.getElementById("resposta");
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pergunta = input.value.trim();
+    if (!pergunta) return;
+
+    botao.disabled = true;
+    status.textContent = "Buscando no rgcg...";
+    resposta.textContent = "";
+
+    try {
+        const response = await fetch("/pergunta", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pergunta }),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        status.textContent = "";
+        resposta.innerHTML = DOMPurify.sanitize(marked.parse(data.response));
+    } catch (err) {
+        status.textContent = "Erro: " + err.message;
+    } finally {
+        botao.disabled = false;
+    }
+});
+</script>
