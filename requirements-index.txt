@@ -1,0 +1,12 @@
+docling
+easyocr
+langchain-text-splitters
+qdrant-client 
+sentence-transformers
+fastembed
+openai
+langchain 
+langchain-openai
+fastapi
+pydantic
+uvicorn

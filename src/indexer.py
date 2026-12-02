@@ -1,12 +1,20 @@
+import os
+
 from qdrant_client import QdrantClient, models
 from sentence_transformers import SentenceTransformer
 from fastembed import SparseTextEmbedding
+
+from dotenv import load_dotenv
+load_dotenv()
 
 from src.parser import *
 
 bm25 = SparseTextEmbedding("Qdrant/bm25", language="portuguese")  # stemming em Portugues
 modelo = SentenceTransformer("intfloat/multilingual-e5-small")
-client = QdrantClient("http://localhost:6333")
+client = QdrantClient(
+    url=os.environ.get("QDRANT_URL", "http://localhost:6333"),
+    api_key=os.environ.get("QDRANT_API_KEY"),
+)
 
 COLLECTION = "rgcg"
 

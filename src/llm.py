@@ -8,7 +8,7 @@ from langchain.agents import create_agent
 from langchain_openai import ChatOpenAI
 from langgraph.errors import GraphRecursionError
 
-LIMITE_CHAMADAS = 4  # chamadas de ferramenta permitidas
+LIMITE_CHAMADAS = 4
 
 SYSTEM_PROMPT = """Você é um assistente que responde dúvidas de estudantes sobre o RGCG \
 (Regimento Geral dos Cursos de Graduação) da UFG (Universidade Federal de Goiás).
@@ -43,16 +43,16 @@ agent = create_agent(
     system_prompt=SYSTEM_PROMPT,
 )
 
-def generate_response(pergunta: str):
+def generate_response(pergunta: str) -> str:
     try:
         result = agent.invoke(
             {"messages": [{"role": "user", "content": pergunta}]},
-            config={"recursion_limit": LIMITE_CHAMADAS},
+            config={"recursion_limit": 2 * LIMITE_CHAMADAS + 2},
         )
-        print(result["messages"][-1].content)
+        return result["messages"][-1].content
     except GraphRecursionError:
-        print("Limite de passos atingido sem resposta final.")
-        
+        return "Limite de passos atingido sem resposta final."
+
 
 if __name__ == "__main__":
-    generate_response("Consigo passar em uma matéria se tiver média >= 8?")
+    print(generate_response("Consigo passar em uma matéria se tiver média >= 8?"))
