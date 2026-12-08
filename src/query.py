@@ -14,8 +14,8 @@ COLLECTION = "rgcg"
 bm25 = SparseTextEmbedding("Qdrant/bm25", language="portuguese")
 modelo = SentenceTransformer("intfloat/multilingual-e5-small")
 client = QdrantClient(
-    url=os.environ.get("QDRANT_URL", "http://localhost:6333"),
-    api_key=os.environ.get("QDRANT_API_KEY"),
+    url=os.environ.get("QDRANT_URL") or "http://localhost:6333",
+    api_key=os.environ.get("QDRANT_API_KEY") or None,
 )
 
 def formatar(pontos) -> str:

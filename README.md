@@ -40,14 +40,17 @@ cp .env.example .env
 | Variável | O que é |
 |---|---|
 | `MARITACA_API_KEY` | chave da API da Maritaca (obrigatória) |
-| `QDRANT_URL` | URL do cluster no Qdrant Cloud (ex.: `https://xxxx.cloud.qdrant.io:6333`) ou `http://localhost:6333`, se for local |
-| `QDRANT_API_KEY` | chave do cluster no Qdrant Cloud. Se for local, apague a linha |
+| `QDRANT_URL` | URL do cluster no Qdrant Cloud (ex.: `https://xxxx.cloud.qdrant.io:6333`). Vazia = `http://localhost:6333` |
+| `QDRANT_API_KEY` | chave do cluster no Qdrant Cloud. Vazia se for local |
 
 - Suba a API:
 
 ```bash
-uvicorn src.api:app --port 8000
+make remote   # usa o Qdrant Cloud (QDRANT_URL e QDRANT_API_KEY do .env)
+make local    # sobe o Qdrant no Docker e usa ele, ignorando as credenciais do Cloud
 ```
+
+Para mudar a porta: `make local PORT=9000`. Sem make, o equivalente ao `remote` é `uvicorn src.api:app --port 8000`.
 
 - Front: `http://localhost:8000/`
 - Swagger: `http://localhost:8000/docs`
@@ -70,13 +73,13 @@ Roda só com CPU. O processo usa cerca de 2 GB de RAM, e o embedding de cada per
 
 ### Cloud
 
-Se o cluster já estiver indexado, basta preencher `QDRANT_URL` e `QDRANT_API_KEY` no `.env`. Não precisa rodar o indexer.
+Se o cluster já estiver indexado, basta preencher `QDRANT_URL` e `QDRANT_API_KEY` no `.env` e rodar `make remote`. Não precisa rodar o indexer.
 
 > O Qdrant Cloud pode suspender clusters gratuitos que ficam parados. Antes de apresentar, confira no painel.
 
 ### Local (Docker)
 
-- Suba o container do Qdrant:
+O `make local` já sobe o container e aponta a API para ele, sem precisar mexer no `.env`. Para subir só o Qdrant:
 
 ```bash
 docker compose up --build -d
@@ -84,9 +87,6 @@ docker compose up --build -d
 
 - A API do Qdrant fica em `http://localhost:6333/`
 - Dashboard: `http://localhost:6333/dashboard`
-- No `.env`, use `QDRANT_URL=http://localhost:6333` e apague a linha do `QDRANT_API_KEY`.
-
-> Não deixe `QDRANT_URL=` vazio: o cliente interpreta como `https://localhost:6333` e não conecta ao container, que usa http.
 
 ## Indexando
 
@@ -97,7 +97,7 @@ pip install -r requirements-index.txt
 python -m src.indexer
 ```
 
-O indexer usa o Qdrant configurado no `.env` (Cloud ou local). **Cuidado: ele apaga a coleção `rgcg` e a recria do zero.**
+O indexer usa o Qdrant configurado no `.env` (Cloud ou local). Para indexar no Docker com credenciais do Cloud no `.env`: `QDRANT_URL=http://localhost:6333 QDRANT_API_KEY= python -m src.indexer`. **Cuidado: ele apaga a coleção `rgcg` e a recria do zero.**
 
 ## Mostrando para alguém de fora
 
